@@ -1,0 +1,238 @@
+export const CLINIC_INFO = {
+  name: "Aura Dental & Maxillofacial Aesthetics",
+  shortName: "Aura Dental",
+  tagline: "Gentle Precision Dentistry & Clinical Artistry",
+  phone: "+91 98450 12345",
+  whatsappNumber: "919845012345", // Format without symbols for wa.me
+  email: "care@auradentalclinic.com",
+  address: "84, 100 Feet Road, 12th Main, Indiranagar, Bengaluru, KA 560038",
+  landmark: "Next to Metro Pillar 104, Valet Parking Available",
+  timings: {
+    weekdays: "Mon – Sat: 9:00 AM – 1:00 PM & 4:00 PM – 8:30 PM",
+    sunday: "Sunday: 10:00 AM – 2:00 PM (Emergency & By Appointment)",
+  },
+  rating: {
+    score: 4.9,
+    reviewsCount: 486,
+    platform: "Google Verified Reviews",
+  },
+};
+
+export const TREATMENTS = [
+  {
+    id: "dental-implants",
+    title: "Dental Implants & Prosthetics",
+    tagline: "Permanent, bio-integrated titanium & zirconia teeth replacements",
+    duration: "45–60 mins / implant",
+    recovery: "Same-day normal activity",
+    category: "Restorative & Surgical",
+    highlight: "Swedish Nobel Biocare & Straumann Systems",
+    description: "Replace missing teeth with computer-guided 3D surgical precision. Lifetime warranty on genuine Swiss implants with natural masticatory strength.",
+    features: ["Computer-Guided Flapless Surgery", "Immediate Loading (Teeth in a Day)", "Bone Grafting & Sinus Lift Expert"],
+  },
+  {
+    id: "root-canal",
+    title: "Painless Root Canal Treatment (RCT)",
+    tagline: "Single-sitting rotary endodontics with dental operating microscope",
+    duration: "Single Sitting (40 mins)",
+    recovery: "Immediate pain relief",
+    category: "Endodontics",
+    highlight: "Microscope-Enhanced Precision",
+    description: "Save deeply infected natural teeth with zero pain. We use rotary titanium files, apex locators, and warm vertical obturation for airtight seal.",
+    features: ["Digital Apex Locator Precision", "Rubber Dam Sterility Protocol", "Computerized Painless Anesthesia Wand"],
+  },
+  {
+    id: "clear-aligners",
+    title: "Clear Aligners & Invisible Orthodontics",
+    tagline: "Discreet teeth straightening without metallic wires or food restrictions",
+    duration: "6 to 14 months typical",
+    recovery: "Zero downtime",
+    category: "Orthodontics",
+    highlight: "Certified Diamond Invisalign® Provider",
+    description: "Preview your transformed smile in 3D before starting. Custom medical-grade thermoformed aligners deliver gradual, predictable, virtually invisible tooth movement.",
+    features: ["iTero® 5D Intraoral Digital Scan", "3D Outcome Simulator", "Zero Dietary Restrictions"],
+  },
+  {
+    id: "cosmetic-veneers",
+    title: "Cosmetic Dentistry & E-Max Veneers",
+    tagline: "Handcrafted ultra-thin porcelain veneers and smile makeovers",
+    duration: "2 appointments over 5 days",
+    recovery: "Immediate",
+    category: "Aesthetics",
+    highlight: "Custom Color Calibration & Minimal Prep",
+    description: "Correct chips, gaps, fluorosis discoloration, and misalignment with custom lithium-disilicate ceramic veneers tailored to your facial symmetry.",
+    features: ["Digital Smile Design (DSD) Blueprint", "0.3mm Ultra-thin Minimal Prep", "Natural Opalescence & Texture"],
+  },
+  {
+    id: "teeth-whitening",
+    title: "Laser Teeth Whitening",
+    tagline: "Up to 8 shades brighter in a single 45-minute clinical session",
+    duration: "45 minutes",
+    recovery: "Immediate result",
+    category: "Preventive & Aesthetic",
+    highlight: "Philips Zoom! WhiteSpeed™",
+    description: "Gentle, enamel-safe LED light-activated bleaching that lifts stubborn coffee, tea, and tobacco stains with built-in desensitizing agents.",
+    features: ["Enamel-Safe Formulation", "Post-treatment Anti-Sensitivity Gel", "Custom Take-Home Maintenance Trays"],
+  },
+  {
+    id: "pediatric-care",
+    title: "Pediatric & Preventive Dental Care",
+    tagline: "Anxiety-free, gentle dentistry designed especially for children",
+    duration: "30 minutes",
+    recovery: "Comfortable & Fun",
+    category: "Pediatric",
+    highlight: "No-Fear Kid-Centric Environment",
+    description: "Fluoride remineralization, pit and fissure sealants, painless cavity restorations, and early interceptive orthodontics with caring pediatric specialists.",
+    features: ["Sensory-Gentle Clinic Operatory", "Cavity Risk Assessment", "Habit-Breaking Appliances"],
+  },
+];
+
+export const DOCTORS = [
+  {
+    name: "Dr. Aarav Mehta",
+    role: "Chief Dental Surgeon & Implantologist",
+    degrees: "BDS, MDS – Oral & Maxillofacial Surgery",
+    experience: "16+ Years Clinical Practice",
+    affiliations: "Fellow, International Congress of Oral Implantologists (FICOI, USA) | Alumnus, AIIMS New Delhi",
+    bio: "With over 4,500 successful dental implant placements and complex reconstructive surgeries, Dr. Mehta leads with surgical finesse, minimally invasive techniques, and an unwavering commitment to patient comfort.",
+    specialties: ["Computer-Guided Implants", "Full Mouth Rehabilitation", "Maxillofacial Trauma"],
+    image: "https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=800",
+  },
+  {
+    name: "Dr. Sanjana Roy",
+    role: "Cosmetic Dentist & Smile Architect",
+    degrees: "BDS, MDS – Conservative Dentistry & Endodontics",
+    experience: "12+ Years Clinical Practice",
+    affiliations: "Certified Digital Smile Design (DSD) Specialist | Member, American Academy of Cosmetic Dentistry (AACD)",
+    bio: "Dr. Roy specializes in microscopic endodontics and bespoke aesthetic smile transformations. She combines clinical science with facial aesthetic proportions to craft radiant, natural-looking smiles.",
+    specialties: ["E-Max Porcelain Veneers", "Single-Visit Microscope RCT", "Laser Enamel Aesthetics"],
+    image: "https://images.unsplash.com/photo-1594824813583-05452f36058b?auto=format&fit=crop&q=80&w=800",
+  },
+];
+
+export const SMILE_TRANSFORMATIONS = [
+  {
+    id: "trans-1",
+    title: "Diastema Closure & 6 Porcelain E-Max Veneers",
+    treatmentType: "Smile Makeover",
+    duration: "2 visits / 5 days",
+    patientAge: "28 yo Patient",
+    clinicalSummary: "Corrected midline spacing (diastema) and irregular incisal edges using 6 ultra-thin minimal prep lithium disilicate veneers matched to tooth shade BL2.",
+    beforeImg: "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&q=80&w=600",
+    afterImg: "https://images.unsplash.com/photo-1571772996211-2f02c9727629?auto=format&fit=crop&q=80&w=600",
+    outcomes: ["Gap fully closed without orthodontics", "100% natural translucency", "Zero gingival inflammation"],
+  },
+  {
+    id: "trans-2",
+    title: "Dual Central Incisor Nobel Biocare Implants",
+    treatmentType: "Dental Implants",
+    duration: "Immediate Placement & Provisional",
+    patientAge: "42 yo Patient",
+    clinicalSummary: "Restored fractured front teeth after sports trauma using 3D guided immediate implant placement and custom zirconia screw-retained crowns.",
+    beforeImg: "https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&q=80&w=600",
+    afterImg: "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&q=80&w=600",
+    outcomes: ["Restored 100% bite function", "Perfect pink-and-white gum papilla harmony", "Lifetime implant warranty"],
+  },
+  {
+    id: "trans-3",
+    title: "Severe Crowding Correction with Clear Aligners",
+    treatmentType: "Invisible Aligners",
+    duration: "9 Months (18 Trays)",
+    patientAge: "24 yo Patient",
+    clinicalSummary: "Class I malocclusion with severe anterior crowding corrected completely without tooth extractions using digital torque mechanics.",
+    beforeImg: "https://images.unsplash.com/photo-1598256989800-fe5f95da9787?auto=format&fit=crop&q=80&w=600",
+    afterImg: "https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&q=80&w=600",
+    outcomes: ["Broad symmetrical dental arch", "Corrected deep overbite", "Effortless oral hygiene access"],
+  },
+];
+
+export const TECHNOLOGY_PILLARS = [
+  {
+    step: "01",
+    title: "100% Class-B Autoclave Sterilization",
+    subtitle: "European EN 13060 Medical Standard",
+    description: "Every instrument undergoes a rigorous 7-stage sterile decontamination cycle with fractionated vacuum steam, individually sealed in medical pouches opened only in front of you.",
+    icon: "ShieldCheck",
+    metrics: "134°C Vacuum Sterilized",
+  },
+  {
+    step: "02",
+    title: "Digital 3D CBCT & Low-Dose OPG",
+    subtitle: "Sub-Millimeter Anatomical Precision",
+    description: "Our in-house 3D Cone Beam CT scanner generates ultra-high-definition 3D dental models with up to 80% lower radiation dosage than conventional medical CT scanners.",
+    icon: "Scan",
+    metrics: "< 0.02 mSv Ultra-Low Radiation",
+  },
+  {
+    step: "03",
+    title: "Intraoral 3D Digital Scanners",
+    subtitle: "Say Goodbye to Gag-Inducing Putty Trays",
+    description: "We capture over 6,000 optical HD frames per second with our ergonomic intraoral wand, delivering true-color 3D digital impressions in under 3 minutes.",
+    icon: "Cpu",
+    metrics: "12-Micron Scan Accuracy",
+  },
+  {
+    step: "04",
+    title: "Pain-Free Computerized Wand Anesthesia",
+    subtitle: "Gentle Anesthetic Flow Below Human Pain Threshold",
+    description: "Microprocessor-regulated anesthetic delivery ensures a steady, pressure-controlled trickle that eliminates stinging. Laughing gas (Nitrous Oxide) conscious sedation is also available.",
+    icon: "Sparkles",
+    metrics: "99.4% Reported Zero Discomfort",
+  },
+];
+
+export const TESTIMONIALS = [
+  {
+    id: "review-1",
+    name: "Pooja Subramanian",
+    location: "Indiranagar, Bengaluru",
+    rating: 5,
+    treatment: "Dental Implants & Crown",
+    date: "2 weeks ago",
+    verified: true,
+    text: "I had extreme dental anxiety due to a bad childhood experience. Dr. Aarav Mehta and his team completely changed my perspective! The computerized anesthesia meant I literally felt ZERO pain during my implant surgery. The clinic feels like a calming boutique wellness spa rather than a clinical hospital.",
+  },
+  {
+    id: "review-2",
+    name: "Vikramaditya Rao",
+    location: "Koramangala, Bengaluru",
+    rating: 5,
+    treatment: "Clear Aligners",
+    date: "1 month ago",
+    verified: true,
+    text: "Completed my 8-month clear aligner treatment with Dr. Sanjana Roy. The 3D scan at the first appointment showed me exactly how my teeth would look, and the final outcome matched the simulation 100%. Booking and reminders over WhatsApp are effortless and prompt.",
+  },
+  {
+    id: "review-3",
+    name: "Ananya Deshmukh",
+    location: "Whitefield, Bengaluru",
+    rating: 5,
+    treatment: "Microscopic Root Canal",
+    date: "3 weeks ago",
+    verified: true,
+    text: "Woke up on a Sunday morning with unbearable throbbing tooth pain. I messaged their WhatsApp emergency line and had an appointment within 90 minutes. Dr. Sanjana finished the entire root canal in a single 40-minute sitting with zero post-op soreness. Outstanding clinical ethics!",
+  },
+];
+
+export const FAQS = [
+  {
+    question: "Does Root Canal Treatment (RCT) hurt at Aura Dental?",
+    answer: "No. With contemporary computerized local anesthesia wands and motorized rotary endodontic instruments, modern root canal treatment is completely painless. The vast majority of our patients report feeling no pain during the procedure, comparing it to receiving a routine composite filling.",
+  },
+  {
+    question: "How does the WhatsApp appointment booking work?",
+    answer: "When you fill out the quick booking form on this page and click 'Book on WhatsApp', it immediately prepares a structured message with your name, phone number, requested treatment, and preferred date/slot. When submitted, WhatsApp opens with this message ready to send. Our patient coordinator instantly reviews the schedule, reserves your chair, and replies within minutes with your confirmation slip.",
+  },
+  {
+    question: "How much do Clear Aligners cost and do you offer EMI options?",
+    answer: "Clear aligner treatment plans range depending on the complexity of crowding or spacing (Mild, Moderate, or Comprehensive). We provide 0% interest monthly installment (EMI) plans across 6, 9, or 12 months with leading banks and medical finance partners so world-class smile alignment remains fully accessible.",
+  },
+  {
+    question: "How long do modern Dental Implants last?",
+    answer: "When properly integrated and maintained with routine hygiene checkups every 6 months, modern titanium and zirconia dental implants are designed to last a lifetime. We use internationally recognized Nobel Biocare (Sweden) and Straumann (Switzerland) systems backed by manufacturer warranties.",
+  },
+  {
+    question: "What protocols are followed for sudden dental emergencies?",
+    answer: "We reserve daily priority slots specifically for acute toothache, chipped or fractured teeth, crown dislodgements, and oral trauma. Use the emergency WhatsApp button or call our emergency line (+91 98450 12345) for immediate triage and same-day clinical relief.",
+  },
+];
