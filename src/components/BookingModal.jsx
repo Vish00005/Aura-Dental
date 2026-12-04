@@ -1,76 +1,69 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  X, 
-  MessageCircle, 
-  Calendar, 
-  Clock, 
-  User, 
-  Phone, 
-  CheckCircle2, 
-  ExternalLink, 
+import {
+  X,
+  MessageCircle,
+  User,
+  CheckCircle2,
+  ExternalLink,
   ArrowRight,
-  Shield,
-  Sparkles,
-  AlertCircle
+  AlertCircle,
+  Loader2,
 } from 'lucide-react';
 import { CLINIC_INFO } from '../data/clinicData';
 
 export const TREATMENT_OPTIONS = [
-  "Dental Implants",
-  "Root Canal Treatment (RCT)",
-  "Teeth Whitening",
-  "Invisible Aligners",
-  "Smile Makeover",
-  "Tooth Pain / Emergency",
-  "Routine Checkup"
+  'Dental Implants',
+  'Root Canal Treatment (RCT)',
+  'Teeth Whitening',
+  'Invisible Aligners',
+  'Smile Makeover',
+  'Tooth Pain / Emergency',
+  'Routine Checkup',
 ];
 
 export const TIME_SLOTS = [
-  { id: "Morning", label: "Morning (9:30 AM – 1:00 PM)", icon: "🌅" },
-  { id: "Afternoon", label: "Afternoon (1:00 PM – 4:00 PM)", icon: "☀️" },
-  { id: "Evening", label: "Evening (4:00 PM – 8:30 PM)", icon: "🌙" }
+  { id: 'Morning', label: 'Morning (09:30–13:00)' },
+  { id: 'Afternoon', label: 'Afternoon (13:00–16:00)' },
+  { id: 'Evening', label: 'Evening (16:00–20:30)' },
 ];
 
-export default function BookingModal({ isOpen, onClose, initialTreatment = "" }) {
+export default function BookingModal({ isOpen, onClose, initialTreatment = '' }) {
   const [formData, setFormData] = useState({
-    fullName: "",
-    phoneNumber: "",
-    preferredDate: "",
-    timeSlot: "Morning",
-    treatment: initialTreatment || "Routine Checkup"
+    fullName: '',
+    phoneNumber: '',
+    preferredDate: '',
+    timeSlot: 'Morning',
+    treatment: initialTreatment || 'Routine Checkup',
   });
 
   const [errors, setErrors] = useState({});
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const [generatedWhatsAppUrl, setGeneratedWhatsAppUrl] = useState("");
+  const [status, setStatus] = useState('idle'); // idle | submitting | submitted
+  const [generatedWhatsAppUrl, setGeneratedWhatsAppUrl] = useState('');
 
-  // Update initial treatment when prop changes
   useEffect(() => {
     if (initialTreatment) {
-      setFormData(prev => ({ ...prev, treatment: initialTreatment }));
+      setFormData((prev) => ({ ...prev, treatment: initialTreatment }));
     }
   }, [initialTreatment]);
 
-  // Set default date to tomorrow in YYYY-MM-DD
   useEffect(() => {
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
     const yyyy = tomorrow.getFullYear();
     const mm = String(tomorrow.getMonth() + 1).padStart(2, '0');
     const dd = String(tomorrow.getDate()).padStart(2, '0');
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      preferredDate: prev.preferredDate || `${yyyy}-${mm}-${dd}`
+      preferredDate: prev.preferredDate || `${yyyy}-${mm}-${dd}`,
     }));
   }, []);
 
-  // Prevent body scroll when modal is open
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = 'unset';
-      setIsSubmitted(false);
+      setStatus('idle');
       setErrors({});
     }
     return () => {
@@ -80,25 +73,21 @@ export default function BookingModal({ isOpen, onClose, initialTreatment = "" })
 
   const validate = () => {
     const newErrors = {};
-    if (!formData.fullName.trim()) {
-      newErrors.fullName = "Please enter your full name";
-    } else if (formData.fullName.trim().length < 2) {
-      newErrors.fullName = "Name must be at least 2 characters";
+    if (!formData.fullName.trim() || formData.fullName.trim().length < 2) {
+      newErrors.fullName = 'Enter your full name (at least 2 characters).';
     }
 
     const phoneClean = formData.phoneNumber.replace(/[^0-9]/g, '');
-    if (!formData.phoneNumber.trim()) {
-      newErrors.phoneNumber = "Please enter your mobile phone number";
-    } else if (phoneClean.length < 10) {
-      newErrors.phoneNumber = "Please enter a valid 10-digit mobile number";
+    if (phoneClean.length < 10) {
+      newErrors.phoneNumber = 'Enter a valid 10-digit mobile number.';
     }
 
     if (!formData.treatment) {
-      newErrors.treatment = "Please select a required dental treatment";
+      newErrors.treatment = 'Select a treatment.';
     }
 
     if (!formData.preferredDate) {
-      newErrors.preferredDate = "Please choose a preferred appointment date";
+      newErrors.preferredDate = 'Select a preferred date.';
     }
 
     setErrors(newErrors);
@@ -109,9 +98,9 @@ export default function BookingModal({ isOpen, onClose, initialTreatment = "" })
     e.preventDefault();
     if (!validate()) return;
 
-    // Construct the structured WhatsApp message
-    const message = 
-`Hi ${CLINIC_INFO.name}, I want to book an appointment:
+    setStatus('submitting');
+
+    const message = `Hi ${CLINIC_INFO.name}, I want to book an appointment:
 • Name: ${formData.fullName.trim()}
 • Phone: ${formData.phoneNumber.trim()}
 • Treatment: ${formData.treatment}
@@ -122,276 +111,259 @@ Please confirm my booking.`;
     const encodedMessage = encodeURIComponent(message);
     const waUrl = `https://wa.me/${CLINIC_INFO.whatsappNumber}?text=${encodedMessage}`;
     setGeneratedWhatsAppUrl(waUrl);
-    setIsSubmitted(true);
 
-    // Open WhatsApp in new tab / application
-    try {
-      window.open(waUrl, '_blank', 'noopener,noreferrer');
-    } catch (err) {
-      console.warn("Popup blocked or error opening WhatsApp window", err);
-    }
+    setTimeout(() => {
+      setStatus('submitted');
+      try {
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
+      } catch (err) {
+        console.warn('Unable to open WhatsApp window automatically', err);
+      }
+    }, 280);
   };
 
   const handleReset = () => {
-    setIsSubmitted(false);
-    setFormData({
-      fullName: "",
-      phoneNumber: "",
-      preferredDate: "",
-      timeSlot: "Morning",
-      treatment: "Routine Checkup"
-    });
+    setStatus('idle');
+    setFormData((prev) => ({
+      ...prev,
+      fullName: '',
+      phoneNumber: '',
+      timeSlot: 'Morning',
+      treatment: 'Routine Checkup',
+    }));
     setErrors({});
   };
 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 md:p-8">
-      {/* Backdrop */}
-      <div 
-        className="fixed inset-0 bg-[#1A202C]/60 backdrop-blur-sm transition-opacity duration-300"
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
+      <div
+        className="fixed inset-0 bg-charcoal/60 backdrop-blur-sm transition-opacity"
         onClick={onClose}
       />
 
-      {/* Modal Dialog Card */}
-      <div className="relative w-full max-w-xl max-h-[92vh] overflow-y-auto bg-[#FBFBFA] rounded-2xl shadow-editorial border border-stone-200 z-10 transition-all duration-300">
-        
-        {/* Modal Header */}
-        <div className="sticky top-0 z-20 flex items-center justify-between px-6 py-4 bg-[#FBFBFA]/95 backdrop-blur-md border-b border-stone-200">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="booking-modal-title"
+        className="relative w-full max-w-lg max-h-[92vh] overflow-y-auto bg-ivory-100 rounded-2xl shadow-editorial border border-stone-200 z-10 animate-feedback-in"
+      >
+        {/* Header */}
+        <div className="sticky top-0 z-20 flex items-center justify-between px-6 py-4 bg-ivory-100/95 backdrop-blur-md border-b border-stone-200">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-[#1B382B] text-[#F3EFEA] flex items-center justify-center">
-              <MessageCircle className="w-5 h-5 text-[#9EBFB1]" />
+            <div className="w-9 h-9 rounded-lg bg-sage-900 text-ivory-100 flex items-center justify-center">
+              <MessageCircle className="w-4 h-4 text-accent-light" strokeWidth={1.75} />
             </div>
             <div>
-              <h3 className="font-serif-title text-xl font-semibold text-[#1A202C] tracking-tight">
-                Direct WhatsApp Appointment
+              <h3 id="booking-modal-title" className="font-serif-title text-xl font-bold text-charcoal">
+                Book on WhatsApp
               </h3>
-              <p className="text-xs text-[#718096]">
-                Guaranteed chair confirmation within 15 minutes
+              <p className="text-xs text-charcoal-subtle">
+                Chair confirmed in <span className="font-mono tabular-nums font-medium text-charcoal">15 mins</span>
               </p>
             </div>
           </div>
+
           <button
             onClick={onClose}
-            className="p-2 text-stone-500 hover:text-[#1A202C] hover:bg-stone-200/60 rounded-full transition-colors"
+            className="p-2 text-charcoal-muted hover:text-charcoal hover:bg-champagne-100 rounded-lg transition-colors cursor-pointer"
             aria-label="Close modal"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" strokeWidth={1.75} />
           </button>
         </div>
 
-        {/* Content Area */}
-        <div className="p-6 sm:p-7">
-          {isSubmitted ? (
-            /* Success State */
-            <div className="text-center py-6 animate-fade-in space-y-6">
-              <div className="w-16 h-16 mx-auto rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700 shadow-soft">
-                <CheckCircle2 className="w-9 h-9" />
+        {/* Body */}
+        <div className="p-6">
+          {status === 'submitted' ? (
+            <div className="text-center py-4 animate-feedback-in space-y-6">
+              <div className="w-14 h-14 mx-auto rounded-xl bg-sage-900 text-ivory-100 flex items-center justify-center shadow-soft">
+                <CheckCircle2 className="w-7 h-7 text-accent-light" strokeWidth={1.75} />
               </div>
 
-              <div>
-                <span className="inline-block px-3 py-1 bg-[#1B382B]/10 text-[#1B382B] text-xs font-semibold rounded-full uppercase tracking-wider mb-2">
-                  WhatsApp Triggered
-                </span>
-                <h4 className="font-serif-title text-2xl font-bold text-[#1A202C]">
-                  Appointment Request Generated!
+              <div className="space-y-2">
+                <h4 className="font-serif-title text-2xl font-bold text-charcoal">
+                  WhatsApp Booking Ready
                 </h4>
-                <p className="text-sm text-[#4A5568] max-w-md mx-auto mt-2 leading-relaxed">
-                  We have opened your WhatsApp app with your formatted booking details. Simply hit <strong className="text-[#1B382B]">Send</strong> in WhatsApp to dispatch your reservation to our senior desk.
+                <p className="text-sm text-charcoal-muted max-w-sm mx-auto leading-relaxed">
+                  WhatsApp has opened with your formatted appointment request. Press <strong className="text-charcoal">Send</strong> to confirm with our desk.
                 </p>
               </div>
 
-              {/* Booking Summary Card */}
-              <div className="text-left bg-[#F3EFEA] rounded-xl p-5 border border-stone-200 shadow-soft-sm space-y-2.5 text-xs sm:text-sm">
-                <div className="flex justify-between py-1 border-b border-stone-200/80">
-                  <span className="text-stone-500">Patient Name:</span>
-                  <span className="font-semibold text-[#1A202C]">{formData.fullName}</span>
+              <div className="text-left bg-champagne-100 rounded-lg p-4 border border-stone-200 space-y-2.5 text-sm">
+                <div className="flex justify-between gap-4">
+                  <span className="text-charcoal-subtle">Patient</span>
+                  <span className="font-semibold text-charcoal text-right">{formData.fullName}</span>
                 </div>
-                <div className="flex justify-between py-1 border-b border-stone-200/80">
-                  <span className="text-stone-500">Mobile Phone:</span>
-                  <span className="font-semibold text-[#1A202C]">{formData.phoneNumber}</span>
+                <div className="flex justify-between gap-4">
+                  <span className="text-charcoal-subtle">Mobile</span>
+                  <span className="font-mono tabular-nums font-semibold text-charcoal text-right">
+                    {formData.phoneNumber}
+                  </span>
                 </div>
-                <div className="flex justify-between py-1 border-b border-stone-200/80">
-                  <span className="text-stone-500">Treatment:</span>
-                  <span className="font-semibold text-[#1B382B]">{formData.treatment}</span>
+                <div className="flex justify-between gap-4">
+                  <span className="text-charcoal-subtle">Treatment</span>
+                  <span className="font-semibold text-sage-900 text-right">{formData.treatment}</span>
                 </div>
-                <div className="flex justify-between py-1 border-b border-stone-200/80">
-                  <span className="text-stone-500">Requested Date:</span>
-                  <span className="font-semibold text-[#1A202C]">{formData.preferredDate}</span>
-                </div>
-                <div className="flex justify-between py-1">
-                  <span className="text-stone-500">Preferred Slot:</span>
-                  <span className="font-semibold text-[#1A202C]">{formData.timeSlot}</span>
+                <div className="flex justify-between gap-4">
+                  <span className="text-charcoal-subtle">Date &amp; Slot</span>
+                  <span className="font-mono tabular-nums font-semibold text-charcoal text-right">
+                    {formData.preferredDate} · {formData.timeSlot}
+                  </span>
                 </div>
               </div>
 
-              {/* Action buttons */}
-              <div className="flex flex-col sm:flex-row gap-3 pt-2">
+              <div className="flex flex-col sm:flex-row gap-3">
                 <a
                   href={generatedWhatsAppUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-[#1B382B] hover:bg-[#1E3D34] text-[#F3EFEA] rounded-xl font-medium text-sm transition-all shadow-soft group"
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-sage-900 hover:bg-sage-800 text-ivory-100 rounded-lg font-semibold text-sm transition-all shadow-soft"
                 >
-                  <MessageCircle className="w-4 h-4 text-[#9EBFB1]" />
-                  <span>Re-open WhatsApp</span>
-                  <ExternalLink className="w-4 h-4 opacity-70 group-hover:opacity-100 transition-opacity" />
+                  <MessageCircle className="w-4 h-4 text-accent-light" strokeWidth={1.75} />
+                  <span>Open WhatsApp</span>
+                  <ExternalLink className="w-4 h-4 text-sage-200" strokeWidth={1.75} />
                 </a>
                 <button
+                  type="button"
                   onClick={handleReset}
-                  className="px-5 py-3.5 bg-white hover:bg-stone-100 text-[#1A202C] border border-stone-300 rounded-xl font-medium text-sm transition-colors"
+                  className="px-5 py-3.5 bg-white hover:bg-champagne-100 text-charcoal border border-stone-300 rounded-lg font-medium text-sm transition-colors cursor-pointer"
                 >
-                  Book Another Slot
+                  New Request
                 </button>
               </div>
-
-              <p className="text-xs text-[#718096] flex items-center justify-center gap-1.5">
-                <Shield className="w-3.5 h-3.5 text-stone-400" />
-                Your private medical data is strictly confidential under HIPAA / NABH guidelines.
-              </p>
             </div>
           ) : (
-            /* Interactive Booking Form */
-            <form onSubmit={handleSubmit} className="space-y-5">
-              
-              {/* Full Name */}
+            <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[#1A202C] uppercase tracking-wider mb-1.5">
-                  Full Name <span className="text-rose-600">*</span>
+                <label htmlFor="modal-name" className="block text-xs font-semibold text-charcoal mb-1.5">
+                  Full Name
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-stone-400">
-                    <User className="w-4 h-4" />
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-charcoal-subtle">
+                    <User className="w-4 h-4" strokeWidth={1.75} />
                   </div>
                   <input
+                    id="modal-name"
                     type="text"
                     value={formData.fullName}
                     onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                    placeholder="e.g. Priya Sharma"
-                    className={`w-full pl-10 pr-4 py-3 bg-white rounded-xl text-sm text-[#1A202C] border transition-all placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#1B382B]/20 focus:border-[#1B382B] ${
-                      errors.fullName ? 'border-rose-400 bg-rose-50/20' : 'border-stone-200'
+                    placeholder="Priya Sharma"
+                    className={`w-full pl-10 pr-4 py-3 bg-white rounded-lg text-sm text-charcoal border transition-all placeholder:text-charcoal-subtle/60 focus:outline-none focus:ring-2 focus:ring-sage-900/20 focus:border-sage-900 ${
+                      errors.fullName ? 'border-rose-500 animate-error-shake' : 'border-stone-300'
                     }`}
                   />
                 </div>
                 {errors.fullName && (
-                  <p className="mt-1 text-xs text-rose-600 flex items-center gap-1">
-                    <AlertCircle className="w-3 h-3" /> {errors.fullName}
+                  <p className="mt-1.5 text-xs text-rose-700 flex items-center gap-1.5">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                    <span>{errors.fullName}</span>
                   </p>
                 )}
               </div>
 
-              {/* Phone Number */}
               <div>
-                <label className="block text-xs font-semibold text-[#1A202C] uppercase tracking-wider mb-1.5">
-                  WhatsApp Mobile Number <span className="text-rose-600">*</span>
+                <label htmlFor="modal-phone" className="block text-xs font-semibold text-charcoal mb-1.5">
+                  WhatsApp Mobile Number
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-stone-500 font-medium text-sm">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-charcoal-muted font-mono tabular-nums text-sm">
                     +91
                   </div>
                   <input
+                    id="modal-phone"
                     type="tel"
                     value={formData.phoneNumber}
                     onChange={(e) => setFormData({ ...formData, phoneNumber: e.target.value })}
                     placeholder="98765 43210"
                     maxLength={13}
-                    className={`w-full pl-12 pr-4 py-3 bg-white rounded-xl text-sm text-[#1A202C] border transition-all placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#1B382B]/20 focus:border-[#1B382B] ${
-                      errors.phoneNumber ? 'border-rose-400 bg-rose-50/20' : 'border-stone-200'
+                    className={`w-full pl-12 pr-4 py-3 bg-white rounded-lg text-sm font-mono tabular-nums text-charcoal border transition-all placeholder:text-charcoal-subtle/60 placeholder:font-sans focus:outline-none focus:ring-2 focus:ring-sage-900/20 focus:border-sage-900 ${
+                      errors.phoneNumber ? 'border-rose-500 animate-error-shake' : 'border-stone-300'
                     }`}
                   />
                 </div>
                 {errors.phoneNumber && (
-                  <p className="mt-1 text-xs text-rose-600 flex items-center gap-1">
-                    <AlertCircle className="w-3 h-3" /> {errors.phoneNumber}
+                  <p className="mt-1.5 text-xs text-rose-700 flex items-center gap-1.5">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                    <span>{errors.phoneNumber}</span>
                   </p>
                 )}
               </div>
 
-              {/* Treatment Required Dropdown */}
               <div>
-                <label className="block text-xs font-semibold text-[#1A202C] uppercase tracking-wider mb-1.5">
-                  Treatment Required <span className="text-rose-600">*</span>
+                <label htmlFor="modal-treatment" className="block text-xs font-semibold text-charcoal mb-1.5">
+                  Treatment Required
                 </label>
-                <div className="relative">
-                  <select
-                    value={formData.treatment}
-                    onChange={(e) => setFormData({ ...formData, treatment: e.target.value })}
-                    className="w-full px-4 py-3 bg-white rounded-xl text-sm text-[#1A202C] border border-stone-200 focus:outline-none focus:ring-2 focus:ring-[#1B382B]/20 focus:border-[#1B382B] appearance-none cursor-pointer"
-                  >
-                    {TREATMENT_OPTIONS.map((item) => (
-                      <option key={item} value={item}>
-                        {item}
-                      </option>
-                    ))}
-                  </select>
-                  <div className="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-stone-400">
-                    <ArrowRight className="w-4 h-4 rotate-90" />
-                  </div>
-                </div>
+                <select
+                  id="modal-treatment"
+                  value={formData.treatment}
+                  onChange={(e) => setFormData({ ...formData, treatment: e.target.value })}
+                  className="w-full px-3.5 py-3 bg-white rounded-lg text-sm text-charcoal border border-stone-300 focus:outline-none focus:ring-2 focus:ring-sage-900/20 focus:border-sage-900 cursor-pointer"
+                >
+                  {TREATMENT_OPTIONS.map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  ))}
+                </select>
               </div>
 
-              {/* Date & Time Slot Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {/* Preferred Date */}
                 <div>
-                  <label className="block text-xs font-semibold text-[#1A202C] uppercase tracking-wider mb-1.5">
-                    Preferred Date <span className="text-rose-600">*</span>
+                  <label htmlFor="modal-date" className="block text-xs font-semibold text-charcoal mb-1.5">
+                    Preferred Date
                   </label>
-                  <div className="relative">
-                    <input
-                      type="date"
-                      value={formData.preferredDate}
-                      min={new Date().toISOString().split('T')[0]}
-                      onChange={(e) => setFormData({ ...formData, preferredDate: e.target.value })}
-                      className="w-full px-3.5 py-3 bg-white rounded-xl text-sm text-[#1A202C] border border-stone-200 focus:outline-none focus:ring-2 focus:ring-[#1B382B]/20 focus:border-[#1B382B]"
-                    />
-                  </div>
+                  <input
+                    id="modal-date"
+                    type="date"
+                    value={formData.preferredDate}
+                    min={new Date().toISOString().split('T')[0]}
+                    onChange={(e) => setFormData({ ...formData, preferredDate: e.target.value })}
+                    className="w-full px-3.5 py-3 bg-white rounded-lg text-sm font-mono tabular-nums text-charcoal border border-stone-300 focus:outline-none focus:ring-2 focus:ring-sage-900/20 focus:border-sage-900"
+                  />
                 </div>
 
-                {/* Preferred Time Slot */}
                 <div>
-                  <label className="block text-xs font-semibold text-[#1A202C] uppercase tracking-wider mb-1.5">
+                  <label htmlFor="modal-slot" className="block text-xs font-semibold text-charcoal mb-1.5">
                     Preferred Time Slot
                   </label>
                   <select
+                    id="modal-slot"
                     value={formData.timeSlot}
                     onChange={(e) => setFormData({ ...formData, timeSlot: e.target.value })}
-                    className="w-full px-3.5 py-3 bg-white rounded-xl text-sm text-[#1A202C] border border-stone-200 focus:outline-none focus:ring-2 focus:ring-[#1B382B]/20 focus:border-[#1B382B] cursor-pointer"
+                    className="w-full px-3.5 py-3 bg-white rounded-lg text-sm text-charcoal border border-stone-300 focus:outline-none focus:ring-2 focus:ring-sage-900/20 focus:border-sage-900 cursor-pointer"
                   >
                     {TIME_SLOTS.map((slot) => (
                       <option key={slot.id} value={slot.id}>
-                        {slot.id} ({slot.id === 'Morning' ? '9:30 AM-1 PM' : slot.id === 'Afternoon' ? '1 PM-4 PM' : '4 PM-8:30 PM'})
+                        {slot.label}
                       </option>
                     ))}
                   </select>
                 </div>
               </div>
 
-              {/* Trust Callout */}
-              <div className="p-3.5 bg-[#F3EFEA] rounded-xl border border-stone-200/90 flex items-start gap-3">
-                <Sparkles className="w-4 h-4 text-[#1B382B] mt-0.5 shrink-0" />
-                <p className="text-xs text-[#4A5568] leading-relaxed">
-                  <strong className="text-[#1A202C]">Zero Obligation Consultation:</strong> Clicking below opens WhatsApp with your pre-formatted booking text. No advance payment required online.
-                </p>
-              </div>
-
-              {/* Submit CTA */}
               <button
                 type="submit"
-                className="w-full flex items-center justify-center gap-2.5 px-6 py-4 bg-[#1B382B] hover:bg-[#1E3D34] active:scale-[0.99] text-[#F3EFEA] rounded-xl font-medium text-base transition-all duration-200 shadow-editorial cursor-pointer group"
+                disabled={status === 'submitting'}
+                className="w-full flex items-center justify-center gap-2.5 px-6 py-4 mt-2 bg-sage-900 hover:bg-sage-800 active:scale-[0.98] disabled:opacity-75 text-ivory-100 rounded-lg font-semibold text-base transition-all shadow-soft cursor-pointer group"
               >
-                <MessageCircle className="w-5 h-5 text-[#9EBFB1] group-hover:scale-110 transition-transform" />
-                <span>Confirm & Open WhatsApp</span>
-                <ArrowRight className="w-4 h-4 text-[#9EBFB1] group-hover:translate-x-1 transition-transform" />
+                {status === 'submitting' ? (
+                  <>
+                    <Loader2 className="w-5 h-5 animate-spin text-accent-light" strokeWidth={1.75} />
+                    <span>Opening WhatsApp...</span>
+                  </>
+                ) : (
+                  <>
+                    <MessageCircle className="w-5 h-5 text-accent-light shrink-0" strokeWidth={1.75} />
+                    <span>Confirm &amp; Open WhatsApp</span>
+                    <ArrowRight
+                      className="w-4 h-4 text-accent-light group-hover:translate-x-0.5 transition-transform"
+                      strokeWidth={1.75}
+                    />
+                  </>
+                )}
               </button>
-
-              <div className="flex items-center justify-between text-xs text-[#718096] pt-1">
-                <span className="flex items-center gap-1">
-                  <Shield className="w-3.5 h-3.5 text-emerald-700" /> WhatsApp encrypted
-                </span>
-                <span>Response time: &lt; 15 mins</span>
-              </div>
             </form>
           )}
         </div>

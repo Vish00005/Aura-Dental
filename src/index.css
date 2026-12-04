@@ -10,21 +10,25 @@
   }
 
   body {
-    background-color: #FBFBFA;
-    color: #1A202C;
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    @apply bg-ivory-100 text-charcoal font-sans;
   }
 
-  /* Editorial serif typography utility classes */
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
   .font-serif-title {
     font-family: 'Playfair Display', Georgia, serif;
     letter-spacing: -0.02em;
   }
+}
 
-  .font-serif-italic {
-    font-family: 'Instrument Serif', Georgia, serif;
-    font-style: italic;
-  }
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Custom subtle scrollbar */
@@ -32,22 +36,37 @@
   width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #F4F4F2;
+  @apply bg-ivory-300;
 }
 ::-webkit-scrollbar-thumb {
-  background: #C5D9CF;
-  border-radius: 4px;
+  @apply bg-sage-200 rounded;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #9EBFB1;
+  @apply bg-sage-300;
 }
 
-/* Animation utilities */
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+/* Purposeful feedback animations */
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.animate-fade-in {
-  animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+@keyframes gentleShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+.animate-feedback-in {
+  animation: fadeSlideIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-error-shake {
+  animation: gentleShake 0.28s ease-in-out;
 }
